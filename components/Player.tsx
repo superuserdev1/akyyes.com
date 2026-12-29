@@ -110,7 +110,10 @@ export default function Player() {
         onError={() => { setPlaying(false); setError(noSignal); }} />
       <header>
         <div className="wrap bar">
-          <Brand />
+          <div className="signature">
+            <Brand />
+            <p className="byline">By <span>Iñaki Sanz</span></p>
+          </div>
           <nav aria-label="Secciones">
             <a href="#generos">Géneros</a>
             <a href="#parrilla">Parrilla</a>

@@ -35,7 +35,8 @@ header, .mini { position: sticky; z-index: 5; top: 0; background: var(--bg); bor
   display: flex; align-items: center; justify-content: space-between;
 }
 .bar { display: grid; grid-template-columns: 1fr auto 1fr auto; column-gap: 24px; height: 64px }
-.bar .brand { justify-self: start }
+.signature { display: flex; align-items: center; gap: 12px; justify-self: start }
+.byline { width: fit-content; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 20px; color: transparent; background: linear-gradient(90deg, #23b8ff, #20e38c) text }
 .house { display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; color: var(--secondary); font-size: 14px; font-weight: 500 }
 .house a { display: flex; align-items: center; min-height: 44px }
 .house a:hover { filter: brightness(1.07) }
@@ -139,6 +140,9 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
   #generos h2, #parrilla h2 { max-width: 14em }
 }
 @media (max-width: 850px) {
+  .signature { gap: 10px }
+  .byline { font-size: 12px; line-height: 14px }
+  .byline span { display: block }
   .hero { grid-template-columns: 1fr; gap: 40px; padding: 32px 0 64px }
   h1, h2 { font-size: clamp(32px, 7vw, 52px) }
   .player { justify-self: center; padding: 12px }
@@ -158,6 +162,8 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
 }
 @media (max-width: 700px) {
   nav { display: none }
+  .bar { grid-template-columns: 1fr auto; column-gap: 12px }
+  .bar > .pill { grid-column: 2 }
   .house { gap: 8px; font-size: 13px }
   .house img { width: auto; height: 24px }
   .brand { font-size: 14px }
@@ -177,6 +183,11 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
   .networks a { padding-inline: 10px; font-size: 13px }
   li span { grid-column: 2; justify-self: start }
   .bar .pill { padding-inline: 12px }
+  .bar { column-gap: 8px }
+  .bar .brand { gap: 6px; font-size: 12px }
+  .bar .logo { width: 30px; height: 30px }
+  .signature { gap: 6px }
+  .byline { font-size: 11px; line-height: 13px }
   .house { gap: 6px; font-size: 12px }
   .house img { height: 20px }
 }
