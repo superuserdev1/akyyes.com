@@ -1,11 +1,11 @@
 export const contact = {
-  city: "[Ciudad]",
+  city: "",
   bookingEmail: "",
   legalUrl: "",
 };
 
 export const networks = [
-  { name: "Instagram", label: "@[usuario]", url: "" },
-  { name: "TikTok", label: "@[usuario]", url: "" },
-  { name: "Canal de WhatsApp", label: "[enlace]", url: "" },
+  { name: "Instagram", label: "", url: "" },
+  { name: "TikTok", label: "", url: "" },
+  { name: "Canal de WhatsApp", label: "", url: "" },
 ];
