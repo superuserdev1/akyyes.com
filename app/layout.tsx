@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PlayerProvider } from "../components/Player";
 import { description, indexable, site, title } from "../data/site";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/unbounded/index.css";
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </filter>
           </defs>
         </svg>
-        {children}
+        <PlayerProvider>{children}</PlayerProvider>
       </body>
     </html>
   );

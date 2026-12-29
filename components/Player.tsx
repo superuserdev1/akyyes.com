@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { description } from "../data/site";
 import { Brand, Logo } from "./Brand";
 
@@ -65,7 +66,23 @@ function Control({ playing, size = 16 }: { playing: boolean; size?: number }) {
   );
 }
 
-export default function Player() {
+type PlayerState = {
+  info: typeof fallback;
+  playing: boolean;
+  error: string;
+  toggle: () => void;
+};
+
+const PlayerContext = createContext<PlayerState | null>(null);
+
+function usePlayer() {
+  const player = useContext(PlayerContext);
+  if (!player) throw new Error("El reproductor necesita PlayerProvider.");
+  return player;
+}
+
+// Lives in the root layout so the radio keeps playing between pages.
+export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
@@ -80,8 +97,7 @@ export default function Player() {
     }
   }, []);
   const pause = useCallback(() => audio.current?.pause(), []);
-  const toggle = () => audio.current?.paused ? play() : pause();
-  const action = playing ? "Pausar" : "Escuchar en directo";
+  const toggle = () => { if (audio.current?.paused) void play(); else pause(); };
 
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
@@ -103,52 +119,12 @@ export default function Player() {
   }, [info.title, info.dj]);
 
   return (
-    <>
+    <PlayerContext value={{ info, playing, error, toggle }}>
       <audio ref={audio} src={stream || undefined} preload="none"
         onPlaying={() => { setError(""); setPlaying(true); }}
         onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
         onError={() => { setPlaying(false); setError(noSignal); }} />
-      <header>
-        <div className="wrap bar">
-          <Brand />
-          <nav aria-label="Secciones">
-            <a href="#generos">Géneros</a>
-            <a href="#parrilla">Parrilla</a>
-            <a href="#comunidad">Comunidad</a>
-          </nav>
-          <button className={playing ? "pill live" : "pill"} onClick={toggle} aria-label={playing ? "Pausar el directo" : "Escuchar"}>
-            {playing ? <><span className="dot" />En directo</> : <><Control playing={false} />Escuchar</>}
-          </button>
-        </div>
-        {error && <p className="signal" role="status">{error}</p>}
-      </header>
-      <section className="wrap hero" aria-labelledby="radio">
-        <div>
-          <div className="badge"><span className="dot" />En directo <span>·</span><span>24/7</span></div>
-          <h1 id="radio">Techno.<br />Bachata.<br /><span className="accent">Rap melódico.</span></h1>
-          <p className="intro">{description}</p>
-          <div className="actions">
-            <button className="pill" onClick={toggle}><Control playing={playing} />{action}</button>
-            <a className="pill outline" href="#comunidad">Únete a la comunidad</a>
-          </div>
-          <p className="listeners"><span>{info.listeners}</span> oyentes conectados ahora · Sin registro · Gratis</p>
-        </div>
-        <aside className="player" aria-label="Reproductor">
-          <div className="art"><Logo /></div>
-          <div className="details">
-            <p className="kicker accent">Sonando ahora</p>
-            <h2>{info.title}</h2>
-            <p className="dj">{info.dj}</p>
-            <div className="controls">
-              <Equalizer active={playing} />
-              <button className="pill round" aria-label={action} onClick={toggle}><Control size={22} playing={playing} /></button>
-            </div>
-            <div className="kicker onair"><span className="dot" />LIVE</div>
-            <div className="progress" aria-hidden="true" />
-            <p className="next">Siguiente: <span>{info.next}</span></p>
-          </div>
-        </aside>
-      </section>
+      {children}
       {playing && <div className="mini">
         <div className="wrap">
           <Equalizer active />
@@ -156,6 +132,72 @@ export default function Player() {
           <button className="pill" onClick={pause}>Pausa</button>
         </div>
       </div>}
-    </>
+    </PlayerContext>
+  );
+}
+
+export function Header() {
+  const { playing, error, toggle } = usePlayer();
+  return (
+    <header>
+      <div className="wrap bar">
+        <div className="signature">
+          <Brand />
+          <p className="byline">by <Link href="/inaki-sanz">Iñaki Sanz</Link></p>
+        </div>
+        <nav aria-label="Secciones">
+          <Link href="/#generos">Géneros</Link>
+          <Link href="/#parrilla">Parrilla</Link>
+          <Link href="/#comunidad">Comunidad</Link>
+        </nav>
+        <p className="house">La emisora que siempre suena en{" "}
+          <a href="https://chillen.casa" target="_blank" rel="noopener">
+            <img src="/chillen-casa.svg" alt="chillen.casa" width="116" height="28" />
+          </a>
+        </p>
+        <button className={playing ? "pill live" : "pill"} onClick={toggle} aria-label={playing ? "Pausar el directo" : "Escuchar"}>
+          {playing ? <><span className="dot" />En directo</> : <><Control playing={false} />Escuchar</>}
+        </button>
+      </div>
+      {error && <p className="signal" role="status">{error}</p>}
+    </header>
+  );
+}
+
+export function ListenButton() {
+  const { playing, toggle } = usePlayer();
+  return <button className="pill" onClick={toggle}><Control playing={playing} />{playing ? "Pausar" : "Escuchar en directo"}</button>;
+}
+
+export function Hero() {
+  const { info, playing, toggle } = usePlayer();
+  return (
+    <section className="wrap hero" aria-labelledby="radio">
+      <div>
+        <div className="badge"><span className="dot" />En directo <span>·</span><span>24/7</span></div>
+        <h1 id="radio">Techno.<br />Bachata.<br /><span className="accent">Rap melódico.</span></h1>
+        <p className="intro">{description}</p>
+        <div className="actions">
+          <ListenButton />
+          <a className="pill outline" href="#comunidad">Únete a la comunidad</a>
+        </div>
+        <p className="listeners"><span>{info.listeners}</span> oyentes conectados ahora · Sin registro · Gratis</p>
+      </div>
+      <aside className="player" aria-label="Reproductor">
+        <div className="art"><Logo /></div>
+        <div className="details">
+          <p className="kicker accent">Sonando ahora</p>
+          <h2>{info.title}</h2>
+          <p className="dj">{info.dj}</p>
+          <div className="controls">
+            <Equalizer active={playing} />
+            <button className="pill round" aria-label={playing ? "Pausar" : "Escuchar en directo"} onClick={toggle}><Control size={22} playing={playing} /></button>
+          </div>
+          <div className="kicker onair"><span className="dot" />LIVE</div>
+          <div className="progress" aria-hidden="true" />
+          <p className="next">Siguiente: <span>{info.next}</span></p>
+        </div>
+      </aside>
+    </section>
   );
 }

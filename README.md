@@ -22,6 +22,7 @@ Edita `.env.production` y sube el cambio a `main`. Los valores se incorporan al 
 ## Contenidos pendientes
 
 - `components/Player.tsx` contiene los textos de reserva de la emisión. La barra LIVE es decorativa.
+- `app/inaki-sanz/page.tsx` contiene la biografía figurada de Iñaki Sanz (`/inaki-sanz`). Mantén la nota final mientras la historia no sea real.
 - `data/schedule.ts` contiene los horarios de los géneros, las cinco filas de la parrilla y el enlace a la semana completa.
 - `data/contact.ts` contiene ciudad, correo de booking, aviso legal, identificadores y enlaces de redes. Los destinos vacíos se muestran sin enlace activo. Las etiquetas de reserva de booking y aviso legal están en `app/page.tsx`.
 - `components/Email.tsx` muestra el aviso de altas cerradas. Descarta el texto introducido sin enviarlo ni guardarlo.
