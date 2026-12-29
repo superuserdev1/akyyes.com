@@ -48,6 +48,7 @@ export default function InakiSanz() {
 
         <div className="actions">
           <ListenButton />
+          <Link className="pill outline" href="/#diario">Leer el diario</Link>
           <Link className="pill outline" href="/">Volver a la radio</Link>
         </div>
         <p className="note">Esta historia es figurada. Se inspira en la música que pincha Iñaki, no en hechos reales.</p>

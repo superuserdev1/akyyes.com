@@ -19,11 +19,11 @@ Edita `.env.production` y sube el cambio a `main`. Los valores se incorporan al 
 - `NEXT_PUBLIC_SITE_URL` fija el origen de la canónica, Open Graph, JSON-LD y el mapa del sitio.
 - `NEXT_PUBLIC_INDEXABLE=true` permite que Google muestre la portada en los resultados. Actívalo cuando estén completos los datos. Con cualquier otro valor se publica `noindex, nofollow`. El rastreo sigue permitido en robots.txt para que los buscadores puedan leer la directiva.
 
-## Contenidos pendientes
+## Editar la radio
 
-- `components/Player.tsx` contiene los textos de reserva de la emisión. La barra LIVE es decorativa.
-- `app/inaki-sanz/page.tsx` contiene la biografía figurada de Iñaki Sanz (`/inaki-sanz`). Mantén la nota final mientras la historia no sea real.
-- `data/schedule.ts` contiene los horarios de los géneros, las cinco filas de la parrilla y el enlace a la semana completa.
-- `data/contact.ts` contiene ciudad, correo de booking, aviso legal, identificadores y enlaces de redes. Los destinos vacíos se muestran sin enlace activo. Las etiquetas de reserva de booking y aviso legal están en `app/page.tsx`.
-- `components/Email.tsx` muestra el aviso de altas cerradas. Descarta el texto introducido sin enviarlo ni guardarlo.
-- `app/globals.css` define los colores, la tipografía y los estilos adaptables.
+- El audio sigue en el proveedor compartido de `components/Player.tsx`. La onda es decorativa. Las proyecciones son independientes del audio y se dibujan en el navegador.
+- `data/diary.ts` contiene las entradas del diario, de la más reciente a la más antigua. Mantén el aviso de ficción mientras los textos sean inventados, igual que en `app/inaki-sanz/page.tsx`.
+- `components/Projectors.tsx` contiene las tres escenas. Al abrir el visor, prueba los gestos, la velocidad, la pausa de imagen y el cierre con Escape. Con movimiento reducido debe abrirse en pausa.
+- `data/schedule.ts` contiene los géneros y los programas confirmados. Solo se muestra el enlace semanal si hay URL.
+- `data/contact.ts` contiene los datos opcionales del pie. Sin destinos confirmados no se muestran enlaces ni altas por correo.
+- Las imágenes de portada y diario son ilustraciones generadas para la web. El logotipo es el original.

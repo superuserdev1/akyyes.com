@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { session } from "../data/session";
-import { description } from "../data/site";
-import { Brand, Logo } from "./Brand";
+import { Brand, Logo, Stamp } from "./Brand";
 
 const stream = process.env.NEXT_PUBLIC_STREAM_URL;
 const looping = !stream;
@@ -12,12 +11,12 @@ const source = stream || session.audio;
 const listen = looping ? "Escuchar ahora" : "Escuchar en directo";
 const nowPlaying = process.env.NEXT_PUBLIC_NOWPLAYING_URL;
 const noSignal = looping ? "La sesión no carga ahora mismo. Prueba en un minuto." : "El directo no tiene señal ahora mismo.";
-const noCount = "[Nº]";
+const noCount = "";
 const fallback = {
-  title: looping ? session.title : "[Nombre de la sesión]",
-  dj: looping ? session.dj : "[DJ residente]",
+  title: looping ? session.title : "Sesión en directo",
+  dj: looping ? session.dj : "AKYYES.TV",
   listeners: noCount,
-  next: looping ? session.next : "[sesión] · [hora]",
+  next: looping ? session.next : "",
 };
 
 function label(value: unknown, placeholder: string) {
@@ -45,7 +44,7 @@ function useNowPlaying() {
           listeners: Number.isSafeInteger(data.listeners) && data.listeners >= 0
             ? String(data.listeners) : label(data.listeners, fallback.listeners),
           next: next && typeof next === "object"
-            ? label(next.title, "[sesión]") + " · " + label(next.time, "[hora]")
+            ? [label(next.title, ""), label(next.time, "")].filter(Boolean).join(" · ")
             : label(next, fallback.next),
         });
       } catch {
@@ -66,7 +65,7 @@ function Equalizer({ active }: { active: boolean }) {
 function Control({ playing, size = 16 }: { playing: boolean; size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
-      <path d={playing ? "M8 5v14M16 5v14" : "M8 5l11 7-11 7z"} />
+      <path fill="currentColor" d={playing ? "M6 5h4v14H6zM15 5h4v14h-4z" : "M6 4l13 8-13 8z"} />
     </svg>
   );
 }
@@ -77,6 +76,8 @@ type PlayerState = {
   loading: boolean;
   error: string;
   toggle: () => void;
+  volume: number;
+  changeVolume: (v: number) => void;
 };
 
 const PlayerContext = createContext<PlayerState | null>(null);
@@ -94,6 +95,13 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const info = useNowPlaying();
+  const [volume, setVolume] = useState(1);
+  function changeVolume(value: number) {
+    if (!audio.current) return;
+    audio.current.volume = value;
+    audio.current.muted = value === 0;
+    setVolume(value);
+  }
   const play = useCallback(async () => {
     if (!audio.current) return;
     setError("");
@@ -128,7 +136,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, [info.title, info.dj]);
 
   return (
-    <PlayerContext value={{ info, playing, loading, error, toggle }}>
+    <PlayerContext value={{ info, playing, loading, error, toggle, volume, changeVolume }}>
       <audio ref={audio} src={source} loop={looping} preload="none"
         onPlaying={() => { setError(""); setLoading(false); setPlaying(true); }}
         onPause={() => { setLoading(false); setPlaying(false); }} onEnded={() => setPlaying(false)}
@@ -152,20 +160,16 @@ export function Header() {
       <div className="wrap bar">
         <div className="signature">
           <Brand />
-          <p className="byline">by <Link href="/inaki-sanz">Iñaki Sanz</Link></p>
+          <span>by <Link href="/inaki-sanz">Iñaki Sanz</Link></span>
         </div>
         <nav aria-label="Secciones">
-          <Link href="/#generos">Géneros</Link>
+          <Link href="/#inicio">Radio</Link>
+          <Link href="/#proyectores">Proyectores</Link>
+          <Link href="/#diario">Diario de Iñaki</Link>
           <Link href="/#parrilla">Parrilla</Link>
-          <Link href="/#comunidad">Comunidad</Link>
         </nav>
-        <p className="house">La emisora que siempre suena en{" "}
-          <a href="https://chillen.casa" target="_blank" rel="noopener">
-            <img src="/chillen-casa.svg" alt="chillen.casa" width="116" height="28" />
-          </a>
-        </p>
-        <button className={playing ? "pill live" : "pill"} onClick={toggle} aria-label={playing ? "Pausar la radio" : loading ? "Conectando" : "Escuchar"}>
-          {playing ? <><span className="dot" />{looping ? "Sonando" : "En directo"}</> : loading ? "Conectando…" : <><Control playing={false} />Escuchar</>}
+        <button className="pill outline" onClick={toggle}>
+          <Equalizer active={playing} />{playing ? "Pausar" : loading ? "Conectando…" : "Escuchar"}
         </button>
       </div>
       {error && <p className="signal" role="status">{error}</p>}
@@ -175,42 +179,92 @@ export function Header() {
 
 export function ListenButton() {
   const { playing, loading, toggle } = usePlayer();
-  return <button className="pill" onClick={toggle}><Control playing={playing} />{playing ? "Pausar" : loading ? "Conectando…" : listen}</button>;
+  return <button className="pill" onClick={toggle}><Control playing={playing} />{playing ? "Pausar radio" : loading ? "Conectando…" : listen}</button>;
+}
+
+function Volume() {
+  const { volume, changeVolume } = usePlayer();
+  const previous = useRef(1);
+  function mute() {
+    if (volume) previous.current = volume;
+    changeVolume(volume ? 0 : previous.current);
+  }
+  return <div className="volume">
+    <button aria-label={volume ? "Silenciar" : "Activar sonido"} onClick={mute}>
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 9h4l5-4v14l-5-4H3z" />
+        <path d={volume ? "M16 9q3 3 0 6M19 6q6 6 0 12" : "M16 10l5 5m0-5-5 5"}/>
+      </svg>
+    </button>
+    <input aria-label="Volumen" type="range" min="0" max="1" step=".01" value={volume} onChange={event => changeVolume(event.target.valueAsNumber)} />
+  </div>;
+}
+
+function Deck() {
+  const { info, playing, toggle } = usePlayer();
+  return (
+    <aside className="deck" aria-label="Reproductor">
+      <div className="wrap">
+        <div className="track">
+          <div className={playing ? "disc spin" : "disc"}><Logo /></div>
+          <div>
+            <p className="kicker accent">{playing ? "Sonando ahora" : looping ? "Sesión de prueba" : "En directo"}</p>
+            <h2>{info.title}</h2>
+            <p>{info.dj}</p>
+          </div>
+        </div>
+        <div className={playing ? "wave playing" : "wave"} aria-hidden="true">
+          {Array.from({ length: 136 }, (_, n) =>
+            <i key={n} style={{
+              height: (7 + Math.round(88 * Math.abs(Math.sin(n * 21.78) * Math.cos(n * .123) * Math.sin(n * .36)))) + "%",
+              animationDelay: -(n % 11) * .17 + "s",
+            }} />)}
+        </div>
+        <span className="loop kicker">{looping ? "↻ En bucle" : "● En directo"}</span>
+        <Volume />
+        <button className="round" aria-label={playing ? "Pausar sesión" : "Reproducir sesión"} onClick={toggle}>
+          <Control playing={playing} size={19} />
+        </button>
+      </div>
+    </aside>
+  );
 }
 
 export function Hero() {
-  const { info, playing, toggle } = usePlayer();
+  const { info } = usePlayer();
   return (
-    <section className="wrap hero" aria-labelledby="radio">
-      <div>
-        <div className="badge"><span className="dot" />{looping ? "En pruebas" : "En directo"} <span>·</span><span>24/7</span></div>
-        <h1 id="radio">Techno.<br />Bachata.<br /><span className="accent">Rap melódico.</span></h1>
-        <p className="intro">{description}</p>
-        <div className="actions">
-          <ListenButton />
-          <a className="pill outline" href="#comunidad">Únete a la comunidad</a>
-        </div>
-        <p className="listeners">{info.listeners !== noCount && <><span>{info.listeners}</span> oyentes conectados ahora · </>}Sin registro · Gratis</p>
-      </div>
-      <aside className="player" aria-label="Reproductor">
-        <div className="art"><Logo /></div>
-        <div className="details">
-          <p className="kicker accent">Sonando ahora</p>
-          <h2>{info.title}</h2>
-          <p className="dj">{info.dj}</p>
-          <div className="controls">
-            <Equalizer active={playing} />
-            <button className="pill round" aria-label={playing ? "Pausar" : listen} onClick={toggle}><Control size={22} playing={playing} /></button>
+    <>
+      <section className="hero" aria-labelledby="radio">
+        <div className="wrap">
+          <div className="kicker status"><span className="dot" />{looping ? "En pruebas" : "En directo"} <b>/</b> Radio online 24/7</div>
+          <h1 id="radio">Techno.<br />Bachata.<br /><span className="accent">Rap melódico.</span></h1>
+          <p className="intro">Tres ritmos, una sola cabina. La radio de <Link href="/inaki-sanz">Iñaki Sanz</Link>.</p>
+          <div className="actions">
+            <ListenButton />
+            <a className="pill outline" href="#proyectores">
+              <svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+              Ver proyectores
+            </a>
           </div>
-          <div className="kicker onair"><span className="dot" />{looping ? "En bucle" : "LIVE"}</div>
-          <div className="progress" aria-hidden="true" />
-          <p className="next">Siguiente: <span>{info.next}</span></p>
-          {looping && <p className="credit">
-            <a href={session.source} target="_blank" rel="noopener">«{session.title}», de {session.dj}</a>, con licencia{" "}
-            <a href={session.licenseUrl} target="_blank" rel="noopener license">{session.license}</a>
-          </p>}
+          {info.listeners !== noCount && <p>{info.listeners} oyentes conectados</p>}
+          <Stamp />
         </div>
-      </aside>
-    </section>
+      </section>
+      <Deck />
+    </>
   );
+}
+
+export function Broadcast() {
+  const { info } = usePlayer();
+  return <div className="broadcast">
+    <p className="kicker accent">{looping ? "Ahora · En bucle" : "Ahora · En directo"}</p>
+    <h3>{info.title} · {info.dj}</h3>
+    {info.next && <p>Después &nbsp; / &nbsp; {info.next}</p>}
+    <ListenButton />
+    {looping && <p className="credit">
+      <a href={session.source} target="_blank" rel="noopener">«{session.title}», de {session.dj}</a> · {" "}
+      <a href={session.licenseUrl} target="_blank" rel="noopener license">{session.license}</a>
+    </p>}
+  </div>;
 }
