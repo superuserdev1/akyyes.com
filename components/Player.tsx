@@ -143,7 +143,7 @@ export function Header() {
       <div className="wrap bar">
         <div className="signature">
           <Brand />
-          <p className="byline">By <Link href="/inaki-sanz">Iñaki Sanz</Link></p>
+          <p className="byline">by <Link href="/inaki-sanz">Iñaki Sanz</Link></p>
         </div>
         <nav aria-label="Secciones">
           <Link href="/#generos">Géneros</Link>
