@@ -116,6 +116,11 @@ export default function Player() {
             <a href="#parrilla">Parrilla</a>
             <a href="#comunidad">Comunidad</a>
           </nav>
+          <p className="house">La emisora que siempre suena en{" "}
+            <a href="https://chillen.casa" target="_blank" rel="noopener">
+              <img src="/chillen-casa.svg" alt="chillen.casa" width="116" height="28" />
+            </a>
+          </p>
           <button className={playing ? "pill live" : "pill"} onClick={toggle} aria-label={playing ? "Pausar el directo" : "Escuchar"}>
             {playing ? <><span className="dot" />En directo</> : <><Control playing={false} />Escuchar</>}
           </button>

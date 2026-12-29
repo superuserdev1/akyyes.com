@@ -34,7 +34,12 @@ header, .mini { position: sticky; z-index: 5; top: 0; background: var(--bg); bor
 .bar, nav, .brand, .controls, .mini .wrap, footer .wrap {
   display: flex; align-items: center; justify-content: space-between;
 }
-.bar { height: 64px }
+.bar { display: grid; grid-template-columns: 1fr auto 1fr auto; column-gap: 24px; height: 64px }
+.bar .brand { justify-self: start }
+.house { display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; color: var(--secondary); font-size: 14px; font-weight: 500 }
+.house a { display: flex; align-items: center; min-height: 44px }
+.house a:hover { filter: brightness(1.07) }
+.house img { display: block }
 .brand { gap: 10px; font: 700 16px/20px var(--heading); letter-spacing: -.04em }
 .logo { display: block; clip-path: inset(0 0 1%); filter: url(#tomate) }
 nav { gap: 32px; font-size: 14px; font-weight: 500; color: var(--secondary) }
@@ -121,6 +126,11 @@ footer .logo { width: 32px; height: 32px }
 footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px }
 .legal { margin-right: 4px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px }
 .missing { min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px }
+@media (max-width: 1240px) {
+  .bar { grid-template: 64px 44px / 1fr auto 1fr; height: auto }
+  .bar > .pill { grid-area: 1 / 3; justify-self: end }
+  .house { grid-area: 2 / 1 / auto / -1; border-top: 1px solid var(--line) }
+}
 @media (max-width: 1050px) {
   .hero { gap: 28px }
   .intro { font-size: 16px; letter-spacing: -.01em }
@@ -148,6 +158,8 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
 }
 @media (max-width: 700px) {
   nav { display: none }
+  .house { gap: 8px; font-size: 13px }
+  .house img { width: auto; height: 24px }
   .brand { font-size: 14px }
   .bar .logo { width: 36px; height: 36px }
   footer .wrap { flex-direction: column; align-items: start }
@@ -165,6 +177,8 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
   .networks a { padding-inline: 10px; font-size: 13px }
   li span { grid-column: 2; justify-self: start }
   .bar .pill { padding-inline: 12px }
+  .house { gap: 6px; font-size: 12px }
+  .house img { height: 20px }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto }
