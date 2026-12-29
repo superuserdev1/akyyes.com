@@ -2,17 +2,22 @@
 
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { session } from "../data/session";
 import { description } from "../data/site";
 import { Brand, Logo } from "./Brand";
 
 const stream = process.env.NEXT_PUBLIC_STREAM_URL;
+const looping = !stream;
+const source = stream || session.audio;
+const listen = looping ? "Escuchar ahora" : "Escuchar en directo";
 const nowPlaying = process.env.NEXT_PUBLIC_NOWPLAYING_URL;
-const noSignal = "El directo todavía no tiene señal.";
+const noSignal = looping ? "La sesión no carga ahora mismo. Prueba en un minuto." : "El directo no tiene señal ahora mismo.";
+const noCount = "[Nº]";
 const fallback = {
-  title: "[Nombre de la sesión]",
-  dj: "[DJ residente]",
-  listeners: "[Nº]",
-  next: "[sesión] · [hora]",
+  title: looping ? session.title : "[Nombre de la sesión]",
+  dj: looping ? session.dj : "[DJ residente]",
+  listeners: noCount,
+  next: looping ? session.next : "[sesión] · [hora]",
 };
 
 function label(value: unknown, placeholder: string) {
@@ -69,6 +74,7 @@ function Control({ playing, size = 16 }: { playing: boolean; size?: number }) {
 type PlayerState = {
   info: typeof fallback;
   playing: boolean;
+  loading: boolean;
   error: string;
   toggle: () => void;
 };
@@ -85,14 +91,17 @@ function usePlayer() {
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const info = useNowPlaying();
   const play = useCallback(async () => {
-    if (!stream || !audio.current) return setError(noSignal);
+    if (!audio.current) return;
     setError("");
+    setLoading(true);
     try {
       await audio.current.play();
     } catch (reason) {
+      setLoading(false);
       if (!(reason instanceof DOMException && reason.name === "AbortError")) setError(noSignal);
     }
   }, []);
@@ -119,11 +128,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   }, [info.title, info.dj]);
 
   return (
-    <PlayerContext value={{ info, playing, error, toggle }}>
-      <audio ref={audio} src={stream || undefined} preload="none"
-        onPlaying={() => { setError(""); setPlaying(true); }}
-        onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
-        onError={() => { setPlaying(false); setError(noSignal); }} />
+    <PlayerContext value={{ info, playing, loading, error, toggle }}>
+      <audio ref={audio} src={source} loop={looping} preload="none"
+        onPlaying={() => { setError(""); setLoading(false); setPlaying(true); }}
+        onPause={() => { setLoading(false); setPlaying(false); }} onEnded={() => setPlaying(false)}
+        onError={() => { setLoading(false); setPlaying(false); setError(noSignal); }} />
       {children}
       {playing && <div className="mini">
         <div className="wrap">
@@ -137,7 +146,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function Header() {
-  const { playing, error, toggle } = usePlayer();
+  const { playing, loading, error, toggle } = usePlayer();
   return (
     <header>
       <div className="wrap bar">
@@ -155,8 +164,8 @@ export function Header() {
             <img src="/chillen-casa.svg" alt="chillen.casa" width="116" height="28" />
           </a>
         </p>
-        <button className={playing ? "pill live" : "pill"} onClick={toggle} aria-label={playing ? "Pausar el directo" : "Escuchar"}>
-          {playing ? <><span className="dot" />En directo</> : <><Control playing={false} />Escuchar</>}
+        <button className={playing ? "pill live" : "pill"} onClick={toggle} aria-label={playing ? "Pausar la radio" : loading ? "Conectando" : "Escuchar"}>
+          {playing ? <><span className="dot" />{looping ? "Sonando" : "En directo"}</> : loading ? "Conectando…" : <><Control playing={false} />Escuchar</>}
         </button>
       </div>
       {error && <p className="signal" role="status">{error}</p>}
@@ -165,8 +174,8 @@ export function Header() {
 }
 
 export function ListenButton() {
-  const { playing, toggle } = usePlayer();
-  return <button className="pill" onClick={toggle}><Control playing={playing} />{playing ? "Pausar" : "Escuchar en directo"}</button>;
+  const { playing, loading, toggle } = usePlayer();
+  return <button className="pill" onClick={toggle}><Control playing={playing} />{playing ? "Pausar" : loading ? "Conectando…" : listen}</button>;
 }
 
 export function Hero() {
@@ -174,14 +183,14 @@ export function Hero() {
   return (
     <section className="wrap hero" aria-labelledby="radio">
       <div>
-        <div className="badge"><span className="dot" />En directo <span>·</span><span>24/7</span></div>
+        <div className="badge"><span className="dot" />{looping ? "En pruebas" : "En directo"} <span>·</span><span>24/7</span></div>
         <h1 id="radio">Techno.<br />Bachata.<br /><span className="accent">Rap melódico.</span></h1>
         <p className="intro">{description}</p>
         <div className="actions">
           <ListenButton />
           <a className="pill outline" href="#comunidad">Únete a la comunidad</a>
         </div>
-        <p className="listeners"><span>{info.listeners}</span> oyentes conectados ahora · Sin registro · Gratis</p>
+        <p className="listeners">{info.listeners !== noCount && <><span>{info.listeners}</span> oyentes conectados ahora · </>}Sin registro · Gratis</p>
       </div>
       <aside className="player" aria-label="Reproductor">
         <div className="art"><Logo /></div>
@@ -191,11 +200,15 @@ export function Hero() {
           <p className="dj">{info.dj}</p>
           <div className="controls">
             <Equalizer active={playing} />
-            <button className="pill round" aria-label={playing ? "Pausar" : "Escuchar en directo"} onClick={toggle}><Control size={22} playing={playing} /></button>
+            <button className="pill round" aria-label={playing ? "Pausar" : listen} onClick={toggle}><Control size={22} playing={playing} /></button>
           </div>
-          <div className="kicker onair"><span className="dot" />LIVE</div>
+          <div className="kicker onair"><span className="dot" />{looping ? "En bucle" : "LIVE"}</div>
           <div className="progress" aria-hidden="true" />
           <p className="next">Siguiente: <span>{info.next}</span></p>
+          {looping && <p className="credit">
+            <a href={session.source} target="_blank" rel="noopener">«{session.title}», de {session.dj}</a>, con licencia{" "}
+            <a href={session.licenseUrl} target="_blank" rel="noopener license">{session.license}</a>
+          </p>}
         </div>
       </aside>
     </section>
