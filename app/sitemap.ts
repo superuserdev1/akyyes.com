@@ -4,5 +4,5 @@ import { site } from "../data/site";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: site.href }];
+  return [{ url: site.href }, { url: new URL("/inaki-sanz", site).href }];
 }

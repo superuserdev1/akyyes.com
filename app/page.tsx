@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Brand } from "../components/Brand";
 import Email from "../components/Email";
-import Player from "../components/Player";
+import Footer from "../components/Footer";
+import { Header, Hero } from "../components/Player";
 import { genres, schedule, weekUrl } from "../data/schedule";
-import { contact, networks } from "../data/contact";
+import { networks } from "../data/contact";
 import { description, site, title } from "../data/site";
 
 export const metadata: Metadata = {
@@ -79,27 +79,12 @@ function Community() {
   );
 }
 
-function Footer() {
-  return (
-    <footer>
-      <div className="wrap">
-        <Brand footer />
-        <div>
-          <p>{contact.city}</p>
-          <p>Booking · <a href={contact.bookingEmail ? "mailto:" + contact.bookingEmail : undefined}>{contact.bookingEmail || "[email de booking]"}</a></p>
-          <a className="legal" href={contact.legalUrl || undefined}>Aviso legal</a>
-          {!contact.legalUrl && <span> [enlace]</span>}
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 export default function Home() {
   return (
     <main id="inicio">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(station).replace(/</g, "\\u003c") }} />
-      <Player />
+      <Header />
+      <Hero />
       <Genres />
       <Schedule />
       <Community />

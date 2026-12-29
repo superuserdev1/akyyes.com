@@ -36,7 +36,11 @@ header, .mini { position: sticky; z-index: 5; top: 0; background: var(--bg); bor
 }
 .bar { display: grid; grid-template-columns: 1fr auto 1fr auto; column-gap: 24px; height: 64px }
 .signature { display: flex; align-items: center; gap: 12px; justify-self: start }
-.byline { width: fit-content; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 20px; color: transparent; background: linear-gradient(90deg, #23b8ff, #20e38c) text }
+.byline { position: relative; width: fit-content; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 20px; color: transparent; background: linear-gradient(90deg, #23b8ff, #20e38c) text }
+.byline a { text-decoration: underline; text-decoration-color: #21cec666; text-underline-offset: 3px }
+.byline a:hover { text-decoration-color: #21cec6 }
+.byline a:focus-visible { outline-color: var(--text) }
+.byline a::after { content: ""; position: absolute; inset: -12px 0 }
 .house { display: flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; color: var(--secondary); font-size: 14px; font-weight: 500 }
 .house a { display: flex; align-items: center; min-height: 44px }
 .house a:hover { filter: brightness(1.07) }
@@ -87,7 +91,7 @@ h1 { margin: 24px 0 }
 .mini p { margin-right: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .mini p span { color: var(--muted); font-weight: 400 }
 .mini button { padding-inline: 20px }
-main:has(.mini) { padding-bottom: 69px }
+body:has(.mini) { padding-bottom: 69px }
 
 #generos { padding-top: 96px }
 #generos h2 { max-width: 896px; margin-bottom: 40px }
@@ -126,6 +130,16 @@ footer .brand { font-size: 14px; gap: 12px }
 footer .logo { width: 32px; height: 32px }
 footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px }
 .legal { margin-right: 4px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px }
+.bio { max-width: 720px; padding-block: 80px 0 }
+.bio .label { color: #21cec6; font-size: 14px; font-weight: 600 }
+.bio h1 { margin: 16px 0 24px }
+.bio .lead { font-size: clamp(20px, 2.4vw, 26px); line-height: 1.4; margin-bottom: 56px; text-wrap: balance }
+.bio h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.1; margin: 56px 0 20px }
+.bio h3 { font-size: 20px; margin: 32px 0 8px }
+.bio section p, .bio .end { color: var(--secondary); font-size: 18px; line-height: 1.7; margin-bottom: 20px }
+.bio section h3 + p { margin-bottom: 0 }
+.bio .end { margin-top: 40px; color: var(--text) }
+.bio .note { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px }
 .missing { min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 24px }
 @media (max-width: 1240px) {
   .bar { grid-template: 64px 44px / 1fr auto 1fr; height: auto }
@@ -142,7 +156,7 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
 @media (max-width: 850px) {
   .signature { gap: 10px }
   .byline { font-size: 12px; line-height: 14px }
-  .byline span { display: block }
+  .byline a { display: block }
   .hero { grid-template-columns: 1fr; gap: 40px; padding: 32px 0 64px }
   h1, h2 { font-size: clamp(32px, 7vw, 52px) }
   .player { justify-self: center; padding: 12px }
@@ -154,6 +168,9 @@ footer .wrap > div { color: var(--secondary); font-size: 14px; line-height: 24px
   article { padding: 24px }
   article p { margin-bottom: 24px }
   #generos { padding-top: 32px }
+  .bio { padding-top: 40px }
+  .bio .lead { margin-bottom: 40px }
+  .bio section p, .bio .end { font-size: 17px }
   #generos h2 { margin-bottom: 28px }
   #parrilla { padding-block: 64px }
   #comunidad { padding: 40px 24px }
