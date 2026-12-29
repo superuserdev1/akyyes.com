@@ -14,7 +14,7 @@ Al principio se usa workers.dev. Fusiona la rama `conectar-dominio` solo cuando 
 
 Edita `.env.production` y sube el cambio a `main`. Los valores se incorporan al compilar y son públicos. Nunca incluyas claves ni contraseñas.
 
-- `NEXT_PUBLIC_STREAM_URL` es la URL directa del audio, siempre con `https://`. Si está vacía, al pulsar Escuchar se muestra «El directo todavía no tiene señal.»
+- `NEXT_PUBLIC_STREAM_URL` es la URL directa del audio, siempre con `https://`. Si está vacía, suena en bucle la sesión provisional de `data/session.ts`, con su autor y su licencia. Al rellenarla, la web pasa sola a «En directo».
 - `NEXT_PUBLIC_NOWPLAYING_URL` es la URL HTTPS de los datos de emisión. El navegador la consulta cada 15 segundos si está definida. Debe permitir la lectura desde https://akyyes.com y devolver JSON con `title`, `dj`, `listeners` y `next`. Este último puede ser texto o un objeto con `title` y `time`.
 - `NEXT_PUBLIC_SITE_URL` fija el origen de la canónica, Open Graph, JSON-LD y el mapa del sitio.
 - `NEXT_PUBLIC_INDEXABLE=true` permite que Google muestre la portada en los resultados. Actívalo cuando estén completos los datos. Con cualquier otro valor se publica `noindex, nofollow`. El rastreo sigue permitido en robots.txt para que los buscadores puedan leer la directiva.
