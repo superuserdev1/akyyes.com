@@ -1,0 +1,24 @@
+{
+  "name": "akyyes-tv",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "wrangler dev"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/unbounded": "6.0.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  }
+}
