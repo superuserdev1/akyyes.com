@@ -2,7 +2,8 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "akyyes-com",
   "compatibility_date": "2026-12-17",
-  "workers_dev": true,
+  "workers_dev": false,
+  "routes": [{ "pattern": "akyyes.com", "custom_domain": true }],
   "assets": {
     "directory": "./out",
     "not_found_handling": "404-page"
